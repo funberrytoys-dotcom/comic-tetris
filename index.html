@@ -371,14 +371,25 @@ document.addEventListener('keydown', e=>{
   else if(e.key === 'p' || e.key === 'P'){ e.preventDefault(); togglePause(); }
 });
 
-// Touch — require user gesture to start audio
+// Touch — require user gesture to start audio, scale coordinates
 let touchStartX, touchStartY;
+function getTouchPos(e){
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (e.changedTouches[0].clientX - rect.left) * scaleX,
+    y: (e.changedTouches[0].clientY - rect.top) * scaleY
+  };
+}
 canvas.addEventListener('touchstart', e=>{
-  touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
+  const pos = getTouchPos(e);
+  touchStartX = pos.x; touchStartY = pos.y;
 },{passive:true});
 canvas.addEventListener('touchend', e=>{
-  const dx = e.changedTouches[0].clientX - touchStartX;
-  const dy = e.changedTouches[0].clientY - touchStartY;
+  const pos = getTouchPos(e);
+  const dx = pos.x - touchStartX;
+  const dy = pos.y - touchStartY;
   const absX = Math.abs(dx), absY = Math.abs(dy);
   if(Math.max(absX, absY) < 20) return;
   initAudio();
